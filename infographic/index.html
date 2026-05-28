@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinTechSIRA - FinTech_SmartInvestmentResearchAssistant 系統設計圖</title>
+    <!-- 引入高質感 Google 字型 -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Outfit:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glow-bg"></div>
+    <div class="dashboard-wrapper">
+        <!-- 頂部標頭 -->
+        <header class="dashboard-header">
+            <div class="logo-area">
+                <span class="status-pulse active" id="connection-dot"></span>
+                <span class="logo-text" id="connection-text">離線展示模式</span>
+            </div>
+            <div class="title-area">
+                <h1>FinTech_SmartInvestmentResearchAssistant</h1>
+                <p>基於 LangGraph 狀態圖架構之自動化多步驟工具協調與評估系統 (一般稱呼: FinTechSIRA)</p>
+            </div>
+            <div class="header-badges">
+                <!-- 真實後端即時連線 Toggle 開關 -->
+                <div class="connection-control border-glow">
+                    <span class="control-label">即時數據模式</span>
+                    <label class="switch-toggle">
+                        <input type="checkbox" id="live-mode-switch" onchange="toggleLiveMode(this)">
+                        <span class="slider-toggle"></span>
+                    </label>
+                </div>
+                <span class="badge badge-accent">State Graph</span>
+            </div>
+        </header>
+
+        <!-- 儀表板主體 -->
+        <main class="dashboard-grid">
+            
+            <!-- 左欄：系統架構與工具定義 -->
+            <section class="grid-col layout-col">
+                <!-- 1. AI 系統架構卡片 -->
+                <div class="panel glass-panel arch-panel">
+                    <div class="panel-header">
+                        <div class="step-badge">1</div>
+                        <h2>AI 系統架構 (System Architecture)</h2>
+                    </div>
+                    <p class="panel-desc">滑鼠懸停於各組件可查看詳細的系統設計說明</p>
+                    
+                    <div class="interactive-arch">
+                        <!-- 使用者 -->
+                        <div class="arch-card user-card ripple-effect" data-tip="user">
+                            <div class="card-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                            </div>
+                            <div class="card-info">
+                                <strong>User Input (對話與指令)</strong>
+                                <span class="card-sub">提供自然語言投資指令</span>
+                            </div>
+                        </div>
+
+                        <div class="flow-line-vertical"></div>
+
+                        <!-- 核心大腦 Controller -->
+                        <div class="arch-card brain-card pulsate" data-tip="controller">
+                            <div class="card-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path><path d="M12 6v6l4 2"></path></svg>
+                            </div>
+                            <div class="card-info">
+                                <strong>LLM System Controller (大腦)</strong>
+                                <span class="card-sub">意圖解析、任務拆解與 API 路由</span>
+                            </div>
+                        </div>
+
+                        <div class="flow-split-container">
+                            <div class="flow-split-left"></div>
+                            <div class="flow-split-right"></div>
+                        </div>
+
+                        <div class="arch-horizontal-row">
+                            <!-- 記憶體模組 -->
+                            <div class="arch-card memory-card" data-tip="memory">
+                                <div class="card-icon">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+                                </div>
+                                <div class="card-info">
+                                    <strong>Memory Module</strong>
+                                    <span class="card-sub">Redis (短期) / PGVector (長期)</span>
+                                </div>
+                            </div>
+
+                            <!-- 工具箱 -->
+                            <div class="arch-card tools-card" data-tip="tools">
+                                <div class="card-icon">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+                                </div>
+                                <div class="card-info">
+                                    <strong>Tool Layer (外部工具層)</strong>
+                                    <span class="card-sub">提供三個核心 API 計算工具</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 動態 Tooltip 顯示板 -->
+                    <div class="tooltip-display border-glow" id="tooltip-box">
+                        <div class="tooltip-placeholder">💡 請將滑鼠懸停於架構卡片上查看其核心設計邏輯</div>
+                    </div>
+                </div>
+
+                <!-- 2. 工具定義卡片 -->
+                <div class="panel glass-panel tools-panel">
+                    <div class="panel-header">
+                        <div class="step-badge">2</div>
+                        <h2>註冊之核心 Tool 鏈</h2>
+                    </div>
+                    <div class="tool-list">
+                        <div class="tool-item-card border-glow" id="tool-market">
+                            <div class="tool-title-row">
+                                <span class="tool-icon">📊</span>
+                                <h3>get_market_data</h3>
+                            </div>
+                            <p>擷取即時/歷史股價與技術指標 (RSI, MACD, 均線等)</p>
+                            <span class="param-badge">Required: symbol, data_type</span>
+                        </div>
+                        <div class="tool-item-card border-glow" id="tool-news">
+                            <div class="tool-title-row">
+                                <span class="tool-icon">📰</span>
+                                <h3>analyze_financial_news</h3>
+                            </div>
+                            <p>搜尋新聞，進行情緒分析並回傳 Sentiment Score (-1.0 至 1.0)</p>
+                            <span class="param-badge">Required: query</span>
+                        </div>
+                        <div class="tool-item-card border-glow" id="tool-risk">
+                            <div class="tool-title-row">
+                                <span class="tool-icon">⚠️</span>
+                                <h3>assess_portfolio_risk</h3>
+                            </div>
+                            <p>基於 NumPy 與 PyPortfolioOpt 計算 VaR、夏普值及相關矩陣</p>
+                            <span class="param-badge">Required: portfolio</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 右欄：State Graph 模擬器與資料流 -->
+            <section class="grid-col simulator-col">
+                <!-- 3. 互動式運行模擬器 -->
+                <div class="panel glass-panel sim-panel">
+                    <div class="panel-header">
+                        <div class="step-badge">3</div>
+                        <h2>Live Agent 狀態機執行模擬器</h2>
+                    </div>
+                    <div class="query-intro-row">
+                        <p class="panel-desc">選擇不同的預設 Query，親自體驗 LLM Controller 協調 Tool Chain 的動態過程：</p>
+                    </div>
+                    
+                    <div class="query-selector">
+                        <button class="btn btn-outline active" onclick="selectQuery(1)">
+                            <strong>💡 投資組合評估</strong>
+                            <span>"分析台積電並與0050組合..."</span>
+                        </button>
+                        <button class="btn btn-outline" onclick="selectQuery(2)">
+                            <strong>📈 單股情緒技術分析</strong>
+                            <span>"分析 NVIDIA 近期表現..."</span>
+                        </button>
+                    </div>
+
+                    <div class="action-row">
+                        <button class="btn btn-primary" id="btn-simulate" onclick="runSimulation()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:8px;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                            開始模擬 (Simulate)
+                        </button>
+                        <button class="btn btn-secondary" onclick="resetSimulation()">重置</button>
+                    </div>
+
+                    <!-- 狀態機節點視覺化 -->
+                    <div class="state-node-flow">
+                        <div class="node-bubble active" id="node-planner">
+                            <span class="node-num">P</span>
+                            <span>Planner</span>
+                        </div>
+                        <div class="node-arrow" id="arrow-1">→</div>
+                        <div class="node-bubble" id="node-market">
+                            <span class="node-num">M</span>
+                            <span>Market Data</span>
+                        </div>
+                        <div class="node-arrow" id="arrow-2">→</div>
+                        <div class="node-bubble" id="node-sentiment">
+                            <span class="node-num">S</span>
+                            <span>Sentiment</span>
+                        </div>
+                        <div class="node-arrow" id="arrow-3">→</div>
+                        <div class="node-bubble" id="node-risk">
+                            <span class="node-num">R</span>
+                            <span>Risk Node</span>
+                        </div>
+                        <div class="node-arrow" id="arrow-4">→</div>
+                        <div class="node-bubble" id="node-synthesizer">
+                            <span class="node-num">Y</span>
+                            <span>Synthesizer</span>
+                        </div>
+                    </div>
+
+                    <!-- 模擬控制台 -->
+                    <div class="console-box">
+                        <div class="console-header">
+                            <div class="console-buttons">
+                                <span></span><span></span><span></span>
+                            </div>
+                            <div class="console-title">Agent Console & Tool Outputs</div>
+                            <div class="console-status" id="console-status">IDLE</div>
+                        </div>
+                        <div class="console-body" id="console-log">
+                            <div class="system-line">[System] 系統就緒。請點擊上方「開始模擬」按鈕觀察 Agentic Workflow 的資料傳遞。</div>
+                        </div>
+                    </div>
+
+                    <!-- Markdown 報告展示區 -->
+                    <div class="report-box border-glow" id="report-view">
+                        <div class="report-placeholder">📊 最終產出的 Markdown 報告將會渲染於此</div>
+                    </div>
+                </div>
+
+                <!-- 4. Orchestration 與 Evaluation -->
+                <div class="grid-2">
+                    <div class="panel glass-panel">
+                        <div class="panel-header">
+                            <div class="step-badge">4</div>
+                            <h2>流程控制 (Orchestration)</h2>
+                        </div>
+                        <ul class="bullet-list-custom">
+                            <li><strong>State-Driven Routing：</strong>系統維護全域 `AgentState`，根據解析出的欄位，動態指引下一步路由，實現確定性的安全跳轉。</li>
+                            <li><strong>自動重試 (Retry)：</strong>當工具執行發生錯誤，系統自動記錄 error log 並於 exponential backoff 後進行最多 2 次自動重試。</li>
+                            <li><strong>降級策略 (Graceful Fallback)：</strong>若某 API 完全故障，狀態機將其標記為 "N/A" 並降級生成僅含部分資料的警告報告，絕不斷鏈崩潰。</li>
+                        </ul>
+                    </div>
+                    <div class="panel glass-panel">
+                        <div class="panel-header">
+                            <div class="step-badge">5</div>
+                            <h2>系統評估 (Evaluation)</h2>
+                        </div>
+                        <ul class="bullet-list-custom">
+                            <li><strong>Function Calling 準確率：</strong>嚴格檢驗 LLM 輸出的 Schema 符合度與型態一致性（目標 SLA $\ge 99.5\%$）。</li>
+                            <li><strong>RAG 評估三元組 (Triad)：</strong>利用裁判 LLM 定期抽樣最終報告的 Groundedness（杜絕數值幻覺）與 Answer Relevance。</li>
+                            <li><strong>端到端 P95 延遲：</strong>統計多步驟執行之完整延遲，作為系統異步優化的指標（目標 SLA $\le 5.0$ 秒）。</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 系統模擬邏輯 -->
+    <script>
+        // 設定 Tooltip 詳細內容
+        const tooltips = {
+            user: `<h3>User Input (使用者對話與指令)</h3><p>使用者透過自然語言提出投資決策分析指令，例如：<em>「評估我投入台積電與0050組合的風險」</em>。這會被作為對話上下文存入短期記憶，並觸發狀態機執行緒。</p>`,
+            controller: `<h3>LLM System Controller (大腦控制器)</h3><p>作為系統的中樞大腦（System Controller），扮演 Planner 與 Router。負責解析意圖（意圖識別），並根據已註冊的 Tool Schemas，產生完全符合格式要求的 JSON 格式 Function Call，控制狀態流轉。</p>`,
+            memory: `<h3>Memory Module (記憶體模組)</h3><p><strong>短期記憶 (Redis)：</strong>快取儲存多輪對話上下文（Session Context），確保代名詞指代能被正確解析。<br><strong>長期記憶 (Vector DB)：</strong>利用向量資料庫儲存用戶持倉歷史、風險偏好特徵，作為 Persona 提示詞的一部分。</p>`,
+            tools: `<h3>Tool Layer (外部工具層)</h3><p>封裝外部 API（如 Yahoo Finance）與本地數學運算模組（使用 NumPy/PyPortfolioOpt 計算）。所有 Tools 回傳標準化的 JSON 數據，輸入前會通過 Pydantic 進行嚴格型別校驗。</p>`
+        };
+
+        // 卡片 Hover 機制
+        document.querySelectorAll('.arch-card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                const tipKey = card.getAttribute('data-tip');
+                const tooltipBox = document.getElementById('tooltip-box');
+                if (tooltips[tipKey]) {
+                    tooltipBox.innerHTML = tooltips[tipKey];
+                    tooltipBox.classList.add('active');
+                }
+            });
+            card.addEventListener('mouseleave', () => {
+                const tooltipBox = document.getElementById('tooltip-box');
+                tooltipBox.innerHTML = `<div class="tooltip-placeholder">💡 請將滑鼠懸停於架構卡片上查看其核心設計邏輯</div>`;
+                tooltipBox.classList.remove('active');
+            });
+        });
+
+        // 預設示範/離線數據資料
+        let selectedQueryId = 1;
+        const queryData = {
+            1: {
+                query: "分析台積電最近表現，並評估如果我把 20% 資金投在台積電，其餘 80% 放在 0050，風險會不會太高？",
+                steps: [
+                    {
+                        node: "planner",
+                        log: "[Planner] 狀態：Planner Node 激活。\n[Planner] 解析用戶意圖...\n[Planner] 識別標的: 2330.TW, 0050.TW。\n[Planner] 偵測到投資組合：權重 [2330.TW: 0.2, 0050.TW: 0.8]\n[Planner] 生成 State Graph 計劃：[Market Data -> News Sentiment -> Portfolio Risk -> Synthesizer]"
+                    },
+                    {
+                        node: "market",
+                        log: "[Market Data] 狀態：Market Data Node 激活。\n[Market Data] 調用工具 get_market_data(symbol='2330.TW', data_type='historical', period='3mo', indicators=['RSI', 'MACD', 'SMC'])\n[Market Data] API 回傳行情與 SMC 籌碼分析成功。\n[Market Data] 數據寫入 State: 2330.TW 價格=580.0, RSI=62.4\n[Market Data] 💎 SMC 分析：機構偏向=機構看多 (Bullish Bias), 支撐訂單塊=$550 - $558, 失衡缺口=Bullish FVG 區間 $565 - $570"
+                    },
+                    {
+                        node: "sentiment",
+                        log: "[News Sentiment] 狀態：News Sentiment Node 激活。\n[News Sentiment] 調用工具 analyze_financial_news(query='台積電 2330.TW', limit=5)\n[News Sentiment] 抓取近期 5 篇財經新聞成功。\n[News Sentiment] 計算 Sentiment Score = 0.85 (高度樂觀)。\n[News Sentiment] 摘要：AI 需求大爆發，台積電先進製程訂單持續滿載。"
+                    },
+                    {
+                        node: "risk",
+                        log: "[Portfolio Risk] 狀態：Portfolio Risk Node 激活。\n[Portfolio Risk] 檢測到 State 含有組合資訊，調用工具 assess_portfolio_risk(portfolio=[{symbol:'2330.TW', weight:0.2}, {symbol:'0050.TW', weight:0.8}])\n[Portfolio Risk] NumPy 計算相關性矩陣中...\n[Portfolio Risk] 計算結果：組合 Sharpe Ratio = 2.1, 歷史最大回撤 (MaxDD) = -12.4%, 歷史 VaR = -2.15%, 2330與0050相關係數 = 0.89 (高度相關，分散風險效果有限)。"
+                    },
+                    {
+                        node: "synthesizer",
+                        log: "[Synthesizer] 狀態：Response Synthesizer Node 激活。\n[Synthesizer] 結合智慧貨幣概念 (SMC) 機構建倉防守區與市場結構進行智能整合...\n[Synthesizer] 🟢 生成即時機構級投資報告。流程結束 (END)。"
+                    }
+                ],
+                report: `
+<h2>📊 FinTechSIRA 智慧投資研究報告 (Demo + SMC)</h2>
+<div class="report-meta">標的：台積電 (2330.TW) & 元大台灣50 (0050.TW) | 評估時間：示範模擬</div>
+
+<h3>1. 台積電近期表現與技術指標</h3>
+<ul>
+    <li><strong>當前股價：</strong>$580 TWD | <strong>RSI (14)：</strong>62.4 (偏向強勢，但未超買)</li>
+    <li><strong>技術面分析：</strong>MACD 呈現黃金交叉，EMA20 提供強勁支撐，短期趨勢偏多。</li>
+</ul>
+
+<div class="alert-box" style="background: rgba(139, 92, 246, 0.08); border-left-color: var(--accent-purple);">
+    <strong>💎 Smart Money Concepts (SMC) 機構級診斷：</strong><br>
+    • <strong>機構結構偏向 (Market Bias)：</strong><span class="sentiment-high" style="color: var(--accent-purple); font-weight:700;">機構看多 (Bullish Bias)</span><br>
+    • <strong>主力支撐訂單塊 (Bullish Order Block)：</strong>$550.00 - $558.00 TWD (此區間為機構大戶重倉防守防禦線，回踩守住是極強買入信號)<br>
+    • <strong>失衡公允價值缺口 (Fair Value Gap / FVG)：</strong>Bullish FVG 區間 $565.00 - $570.00 (價格具備強烈吸引回調磁鐵效應，若回測此區間守住是優質低吸點)
+</div>
+
+<h3>2. 新聞情緒分析</h3>
+<ul>
+    <li><strong>綜合情緒分數：</strong><span class="sentiment-high">+0.85 (高度樂觀)</span></li>
+    <li><strong>關鍵情報：</strong>先進製程 3nm 訂單遭 NVIDIA、Apple 包盤，產能供不應求。</li>
+</ul>
+
+<h3>3. 投資組合風險評估 (台積電 20% + 0050 80%)</h3>
+<ul>
+    <li><strong>夏普值 (Sharpe Ratio)：</strong>2.1 (風險回報比優異)</li>
+    <li><strong>相關性警告：</strong>台積電與 0050 相關係數高達 <strong>0.89</strong>。由於台積電本身即佔 0050 極高權重，將 20% 資金單獨移出做個股配置，會加劇單一資產的風險暴露（非系統性風險），分散風險效果有限。</li>
+    <li><strong>VaR 評估：</strong>在 95% 信心水準下，單日最大潛在損失為 2.15%。</li>
+</ul>
+
+<div class="alert-box warning-alert">
+    <strong>⚠️ 建議：</strong>此配置能享有高額科技成長紅利，但無法有效抵禦晶片半導體產業的系統性回撤。建議可提撥 5% 權重配置於與科技股呈負相關的債券或公用事業資產以優化前沿邊界。
+</div>
+`
+            },
+            2: {
+                query: "幫我分析 NVIDIA (NVDA) 最近表現，看看現在情緒高不高？是否適合進場？",
+                steps: [
+                    {
+                        node: "planner",
+                        log: "[Planner] 狀態：Planner Node 激活。\n[Planner] 解析用戶意圖...\n[Planner] 識別標的: NVDA。\n[Planner] 未偵測到投資組合配置。\n[Planner] 生成 State Graph 計劃：[Market Data -> News Sentiment -> Synthesizer (跳過 Risk Node)]"
+                    },
+                    {
+                        node: "market",
+                        log: "[Market Data] 狀態：Market Data Node 激活。\n[Market Data] 調用工具 get_market_data(symbol='NVDA', data_type='historical', period='1mo', indicators=['RSI', 'SMC'])\n[Market Data] API 回傳行情與 SMC 籌碼分析成功。\n[Market Data] 數據寫入 State: NVDA 價格=920.0, RSI=78.2\n[Market Data] 💎 SMC 分析：機構偏向=機構看空 (Bearish Bias), 阻力訂單塊=$960 - $970, 失衡缺口=Bearish FVG 區間 $940 - $952"
+                    },
+                    {
+                        node: "sentiment",
+                        log: "[News Sentiment] 狀態：News Sentiment Node 激活。\n[News Sentiment] 調用工具 analyze_financial_news(query='NVIDIA NVDA', limit=5)\n[News Sentiment] 抓取新聞成功。\n[News Sentiment] 計算 Sentiment Score = 0.95 (極度狂熱)。\n[News Sentiment] 摘要：Blackwell 晶片出貨超預期，各大雲端巨頭拼命搶購。"
+                    },
+                    {
+                        node: "synthesizer",
+                        log: "[Synthesizer] 狀態：Response Synthesizer Node 激活。\n[Synthesizer] 檢測到用戶未提供 Portfolio，狀態機按條件路由跳過 Portfolio Risk Node。\n[Synthesizer] 結合最新主力 Order Block 與公允價值缺口進行智慧整合...\n[Synthesizer] 🟢 生成即時機構級投資報告。流程結束 (END)。"
+                    }
+                ],
+                report: `
+<h2>📊 FinTechSIRA 智慧投資研究報告 (Demo + SMC)</h2>
+<div class="report-meta">標的：NVIDIA (NVDA) | 評估時間：示範模擬</div>
+
+<h3>1. 技術指標分析</h3>
+<ul>
+    <li><strong>當前股價：</strong>$920 USD</li>
+    <li><strong>RSI (14)：</strong><span class="sentiment-warning">78.2 (進入嚴重超買區)</span></li>
+    <li><strong>技術面警示：</strong>股價乖離率偏高，短期可能面臨拉回修正，建議投資人警惕追高風險。</li>
+</ul>
+
+<div class="alert-box" style="background: rgba(139, 92, 246, 0.08); border-left-color: var(--accent-purple);">
+    <strong>💎 Smart Money Concepts (SMC) 機構級診斷：</strong><br>
+    • <strong>機構結構偏向 (Market Bias)：</strong><span class="sentiment-high" style="color: var(--accent-purple); font-weight:700;">機構看空 (Bearish Bias)</span><br>
+    • <strong>主力阻力訂單塊 (Bearish Order Block)：</strong>$960.00 - $970.00 USD (主力密集套牢壓力區)<br>
+    • <strong>失衡公允價值缺口 (Fair Value Gap / FVG)：</strong>Bearish FVG 區間 $940.00 - $952.00 (價格具備強大引力回測該失衡區，等待缺口補齊常為最佳右側進場點)
+</div>
+
+<h3>2. 新聞情緒分析</h3>
+<ul>
+    <li><strong>綜合情緒分數：</strong><span class="sentiment-high">+0.95 (極度狂熱)</span></li>
+    <li><strong>關鍵情報：</strong>市場普遍預期 Blackwell 架構將在 Q4 帶來爆發性營收，分析師一致上調目標價。</li>
+</ul>
+
+<div class="alert-box warning-alert">
+    <strong>⚠️ 警示：</strong>當前市場情緒已經處於「極度狂熱」且技術指標嚴重超買，雖然基本面堅不可摧，但短期投機氣氛過熱，建議等待股價回落至 EMA20 支撐線附近再行分批佈局。
+</div>
+`
+            }
+        };
+
+        let isLiveMode = false;
+
+        // 頁面加載時自動檢測本地後端狀態
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const response = await fetch("http://127.0.0.1:8080/api/check_status");
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('live-mode-switch').checked = true;
+                    setConnectionState(true, data.message);
+                }
+            } catch (e) {
+                setConnectionState(false, "離線展示模式");
+            }
+        });
+
+        // 設定連線 UI 狀態
+        function setConnectionState(online, text) {
+            const dot = document.getElementById('connection-dot');
+            const textEl = document.getElementById('connection-text');
+            if (online) {
+                isLiveMode = true;
+                dot.className = "status-pulse active";
+                dot.style.backgroundColor = "var(--accent-emerald)";
+                dot.style.boxShadow = "0 0 10px var(--accent-emerald)";
+                textEl.innerText = "已連線：真實即時數據模式";
+                textEl.style.color = "var(--accent-emerald)";
+            } else {
+                isLiveMode = false;
+                dot.className = "status-pulse";
+                dot.style.backgroundColor = "var(--text-dim)";
+                dot.style.boxShadow = "none";
+                textEl.innerText = "離線展示模式";
+                textEl.style.color = "var(--text-muted)";
+            }
+        }
+
+        // 切換連線開關
+        async function toggleLiveMode(switchEl) {
+            if (switchEl.checked) {
+                try {
+                    const response = await fetch("http://127.0.0.1:8080/api/check_status");
+                    if (response.ok) {
+                        const data = await response.json();
+                        setConnectionState(true, data.message);
+                        appendLog("[System] 🟢 成功連接本地 Python FastAPI 後端服務！已切換為真實即時數據模式。", "success-line");
+                    } else {
+                        throw new Error();
+                    }
+                } catch (e) {
+                    alert("⚠️ 未偵測到本地運行的 Python 後端！\n\n請在專案根目錄下，開啟終端機並執行：\npython backend.py\n\n啟動服務後方可切換為真實即時數據模式。將為您恢復為離線展示模式。");
+                    switchEl.checked = false;
+                    setConnectionState(false);
+                }
+            } else {
+                setConnectionState(false);
+                appendLog("[System] 🔴 已關閉後端連線，恢復為離線展示數據模式。", "system-line");
+            }
+        }
+
+        // 選擇預設 Query
+        function selectQuery(id) {
+            selectedQueryId = id;
+            document.querySelectorAll('.query-selector button').forEach((btn, idx) => {
+                btn.classList.toggle('active', idx + 1 === id);
+            });
+            resetSimulation();
+        }
+
+        // 重置模擬狀態
+        function resetSimulation() {
+            if (currentTimeout) {
+                clearTimeout(currentTimeout);
+                currentTimeout = null;
+            }
+            // 重置 Console
+            const consoleLog = document.getElementById('console-log');
+            consoleLog.innerHTML = `<div class="system-line">[System] 狀態已重置。等待點擊「開始模擬」...</div>`;
+            document.getElementById('console-status').innerText = isLiveMode ? "LIVE" : "IDLE";
+            document.getElementById('console-status').className = "console-status";
+
+            // 重置節點高亮
+            document.querySelectorAll('.node-bubble').forEach(node => {
+                node.classList.remove('active', 'completed');
+            });
+            document.querySelectorAll('.node-arrow').forEach(arrow => {
+                arrow.classList.remove('active');
+            });
+            document.getElementById('node-planner').classList.add('active');
+
+            // 重置 Tool Cards
+            document.querySelectorAll('.tool-item-card').forEach(card => {
+                card.classList.remove('active');
+            });
+
+            // 重置報告
+            const reportView = document.getElementById('report-view');
+            reportView.innerHTML = `<div class="report-placeholder">📊 最終產出的 Markdown 報告將會渲染於此</div>`;
+            reportView.classList.remove('active');
+        }
+
+        // 模擬執行
+        let currentTimeout = null;
+        function runSimulation() {
+            resetSimulation();
+            const consoleLog = document.getElementById('console-log');
+            const consoleStatus = document.getElementById('console-status');
+            
+            consoleStatus.innerText = "RUNNING";
+            consoleStatus.className = "console-status running";
+            
+            if (isLiveMode) {
+                // ==========================================
+                // 實體數據連線連線模式 (FastAPI Fetch)
+                // ==========================================
+                appendLog("[System] 📡 正在發送異步請求到 Python 後端 (FastAPI)...", "system-line");
+                
+                fetch(`http://127.0.0.1:8080/api/simulate?query_id=${selectedQueryId}`)
+                    .then(res => {
+                        if (!res.ok) throw new Error("後端伺服器內部錯誤");
+                        return res.json();
+                    })
+                    .then(data => {
+                        let currentStepIdx = 0;
+                        const backendLogs = data.logs;
+                        const backendReport = data.report;
+                        
+                        // 狀態節點對應表
+                        const stepNodeMapping = ["planner", "market", "sentiment", "risk", "synthesizer"];
+                        
+                        function runNextLiveStep() {
+                            // 判斷是否還有未完成的步驟日誌
+                            if (currentStepIdx >= backendLogs.length) {
+                                consoleStatus.innerText = "COMPLETED";
+                                consoleStatus.className = "console-status completed";
+                                appendLog("[System] 🟢 真實數據多步驟分析成功完成！渲染報告中...", "success-line");
+                                
+                                // 渲染報告
+                                const reportView = document.getElementById('report-view');
+                                reportView.innerHTML = backendReport;
+                                reportView.classList.add('active');
+                                return;
+                            }
+                            
+                            const logText = backendLogs[currentStepIdx];
+                            
+                            // 高亮當前節點
+                            const nodeName = stepNodeMapping[currentStepIdx];
+                            const nodeEl = document.getElementById(`node-${nodeName}`);
+                            if (nodeEl) {
+                                if (currentStepIdx > 0) {
+                                    const prevNodeName = stepNodeMapping[currentStepIdx - 1];
+                                    const prevNode = document.getElementById(`node-${prevNodeName}`);
+                                    if (prevNode) {
+                                        prevNode.classList.remove('active');
+                                        prevNode.classList.add('completed');
+                                    }
+                                    const prevArrow = document.getElementById(`arrow-${currentStepIdx}`);
+                                    if (prevArrow) {
+                                        prevArrow.classList.add('active');
+                                    }
+                                }
+                                nodeEl.classList.add('active');
+                            }
+                            
+                            // 高亮 Tool 卡片
+                            document.querySelectorAll('.tool-item-card').forEach(card => card.classList.remove('active'));
+                            if (nodeName === 'market') {
+                                document.getElementById('tool-market').classList.add('active');
+                            } else if (nodeName === 'sentiment') {
+                                document.getElementById('tool-news').classList.add('active');
+                            } else if (nodeName === 'risk') {
+                                document.getElementById('tool-risk').classList.add('active');
+                            }
+                            
+                            appendLog(logText, "log-line");
+                            currentStepIdx++;
+                            currentTimeout = setTimeout(runNextLiveStep, 2000); // 間隔 2 秒演繹
+                        }
+                        
+                        runNextLiveStep();
+                    })
+                    .catch(err => {
+                        consoleStatus.innerText = "ERROR";
+                        consoleStatus.className = "console-status error";
+                        appendLog(`[System] 🔴 後端連線異常: ${err.message}。自動恢復為離線展示模式。`, "system-line");
+                        alert("與本地後端連線發生錯誤。將自動切換回「離線展示模式」。請在終端機中確認 `backend.py` 是否正常啟動並聆聽 8080 連接埠。");
+                        document.getElementById('live-mode-switch').checked = false;
+                        setConnectionState(false);
+                        // 回滾為離線數據執行
+                        runOfflineSimulation();
+                    });
+            } else {
+                // ==========================================
+                // 離線示範模式 (使用預設示範數據)
+                // ==========================================
+                runOfflineSimulation();
+            }
+        }
+
+        // 執行離線示範
+        function runOfflineSimulation() {
+            const config = queryData[selectedQueryId];
+            const consoleStatus = document.getElementById('console-status');
+            let currentStepIdx = 0;
+
+            function runNextStep() {
+                if (currentStepIdx >= config.steps.length) {
+                    consoleStatus.innerText = "COMPLETED";
+                    consoleStatus.className = "console-status completed";
+                    appendLog("[System] 狀態機執行完成。輸出展示報告...", "success-line");
+
+                    // 渲染報告
+                    const reportView = document.getElementById('report-view');
+                    reportView.innerHTML = config.report;
+                    reportView.classList.add('active');
+                    return;
+                }
+
+                const step = config.steps[currentStepIdx];
+                
+                // 1. 高亮對應節點
+                const nodeEl = document.getElementById(`node-${step.node}`);
+                if (nodeEl) {
+                    if (currentStepIdx > 0) {
+                        const prevStep = config.steps[currentStepIdx - 1];
+                        const prevNode = document.getElementById(`node-${prevStep.node}`);
+                        if (prevNode) {
+                            prevNode.classList.remove('active');
+                            prevNode.classList.add('completed');
+                        }
+                        const prevArrow = document.getElementById(`arrow-${currentStepIdx}`);
+                        if (prevArrow) {
+                            prevArrow.classList.add('active');
+                        }
+                    }
+                    nodeEl.classList.add('active');
+                }
+
+                // 2. 高亮對應的外部 Tool 卡片
+                document.querySelectorAll('.tool-item-card').forEach(card => card.classList.remove('active'));
+                if (step.node === 'market') {
+                    document.getElementById('tool-market').classList.add('active');
+                } else if (step.node === 'sentiment') {
+                    document.getElementById('tool-news').classList.add('active');
+                } else if (step.node === 'risk') {
+                    document.getElementById('tool-risk').classList.add('active');
+                }
+
+                // 3. 列印日誌
+                appendLog(step.log, "log-line");
+
+                currentStepIdx++;
+                currentTimeout = setTimeout(runNextStep, 2500);
+            }
+
+            runNextStep();
+        }
+
+        // 新增日誌至控制台
+        function appendLog(text, className) {
+            const consoleLog = document.getElementById('console-log');
+            const lines = text.split('\n');
+            lines.forEach(line => {
+                const div = document.createElement('div');
+                div.className = className || 'log-line';
+                div.innerText = line;
+                consoleLog.appendChild(div);
+            });
+            consoleLog.scrollTop = consoleLog.scrollHeight;
+        }
+    </script>
+</body>
+</html>
